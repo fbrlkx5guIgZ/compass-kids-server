@@ -2,6 +2,7 @@ import express from 'express'
 import mysql from 'mysql2/promise'
 import fs from 'fs'
 import path from 'path'
+import _ from 'lodash'
 
 const db = mysql.createPool({
     host: process.env.DB_HOST,
@@ -61,32 +62,32 @@ app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
 })
 
 app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${req.body.lessonid}${req.body.lessontype}`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.lessonid')) ? req.body.lessonid : 0}${/^\d+$/.test(_.get(req, 'body.lessontype')) ? req.body.lessontype : 0}`))[0]
     res.send(jsonfy(single_array))
 })
 
 app.post('/Vapp/Lesson/getLessonBook', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${req.body.classid}`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.classid')) ? req.body.classid : 0}`))[0]
     res.send(jsonfy(single_array))
 })
 
 // app.post('/Vapp/Book/getBookSource', async (req, res) => {
-//     const single_array = (await db.query(`select * from ${req.table} where id=${req.body.bookid}`))[0]
+//     const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.bookid') ? req.body.bookid : 0}`))[0]
 //     res.send(jsonfy(single_array))
 // })
 
 app.post('/Vapp/Book/getBookSource', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id<${req.body.bookid} order by id desc limit 1`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id<${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0} order by id desc limit 1`))[0]
     res.send(jsonfy(single_array))
 })
 
 app.post('/Vapp/Challenge/getExamPart', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${req.body.part_id}`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.part_id')) ? req.body.part_id : 0}`))[0]
     res.send(jsonfy(single_array))
 })
 
 app.get('/Vapp/Lesson/getEndLesson', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${req.query.lessonid}`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'query.lessonid')) ? req.query.lessonid : 0}`))[0]
     res.send(jsonfy(single_array))
 })
 
