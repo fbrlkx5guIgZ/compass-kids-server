@@ -43,21 +43,21 @@ app.get('/', (req, res) => {
 app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
     const pre_datalist = (await db.query(`select * from ${req.table}`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: 200 })
+    res.send({ datalist, status: '200' })
 })
 
 app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
     const page = req.query.page ? req.query.page : 1
     const pre_datalist = (await db.query(`select * from ${req.table} order by lessonid asc limit ${(page - 1) * 10},10`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: 200 })
+    res.send({ datalist, status: '200' })
 })
 
 app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
     const page = req.query.page ? req.query.page : 1
     const pre_datalist = (await db.query(`select * from ${req.table} order by lessonid asc limit ${(page - 1) * 10},10`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: 200, intenum: '4' })
+    res.send({ datalist, status: '200', intenum: '4' })
 })
 
 app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
@@ -65,9 +65,20 @@ app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
     res.send(jsonfy(single_array))
 })
 
-// app.post('/app/Lesson/getLessonBook', (req, res) => {
-//     res.sendFile(path.resolve('app/Lesson/getLessonBook', req.body.lessonno))
+app.post('/Vapp/Lesson/getLessonBook', async (req, res) => {
+    const single_array = (await db.query(`select * from ${req.table} where id=${req.body.classid}`))[0]
+    res.send(jsonfy(single_array))
+})
+
+// app.post('/Vapp/Book/getBookSource', async (req, res) => {
+//     const single_array = (await db.query(`select * from ${req.table} where id=${req.body.bookid}`))[0]
+//     res.send(jsonfy(single_array))
 // })
+
+app.post('/Vapp/Book/getBookSource', async (req, res) => {
+    const single_array = (await db.query(`select * from ${req.table} where id<${req.body.bookid} order by id desc limit 1`))[0]
+    res.send(jsonfy(single_array))
+})
 
 app.post('/Vapp/Challenge/getExamPart', async (req, res) => {
     const single_array = (await db.query(`select * from ${req.table} where id=${req.body.part_id}`))[0]
@@ -79,8 +90,16 @@ app.get('/Vapp/Lesson/getEndLesson', async (req, res) => {
     res.send(jsonfy(single_array))
 })
 
+app.post('/book/Book/addReadingAction', (req, res) => {
+    res.send({ code: '200' })
+})
+
+app.post('/Vapp/Book/isCollection', (req, res) => {
+    res.send({ code: '200' })
+})
+
 app.get('/Vapp/Prereview/addPrereviewLock', (req, res) => {
-    res.send({ code: 200 })
+    res.send({ code: '200' })
 })
 
 app.get('/Vapp/index/getIndexData', (req, res) => {
