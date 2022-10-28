@@ -1,5 +1,6 @@
 import express from 'express'
 import mysql from 'mysql2/promise'
+import https from 'https'
 import fs from 'fs'
 import path from 'path'
 import _ from 'lodash'
@@ -10,6 +11,10 @@ const db = mysql.createPool({
     password: process.env.DB_PASSWORD,
     database: 'compass_kids'
 })
+const options = {
+    key: fs.readFileSync(path.resolve('keys/project.example.com.key'), 'utf-8'),
+    cert: fs.readFileSync(path.resolve('keys/project.example.com_bundle.crt'), 'utf-8')
+}
 
 const app = express()
 const jsonfy = (json_array) => {
@@ -31,7 +36,7 @@ const jsonfy = (json_array) => {
     }
 }
 
-const where = 'where classgroupid'
+const where = 'where classgroupid and lessonname like \'G%\''
 
 app.use(express.urlencoded({ extended: false }))
 app.use((req, res, next) => {
@@ -40,27 +45,28 @@ app.use((req, res, next) => {
 })
 
 app.get('/', (req, res) => {
-    res.send('我爱杨宝~~')
+    // res.send('我爱杨宝~~')
+    res.send('首页')
 })
 
 app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
     const pre_datalist = (await db.query(`select * from ${req.table} ${where}`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: '200' })
+    res.send({ datalist, status: 200 })
 })
 
 app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
     const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
     const pre_datalist = (await db.query(`select * from ${req.table} ${where} order by classlevel+0 asc,lessonid asc limit ${(page - 1) * 10},10`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: '200' })
+    res.send({ datalist, status: 200 })
 })
 
 app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
-    const page = req.query.page ? req.query.page : 1
+    const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
     const pre_datalist = (await db.query(`select * from ${req.table} order by lessonid asc limit ${(page - 1) * 10},10`))[0]
     const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: '200', intenum: '4' })
+    res.send({ datalist, status: 200, intenum: '4' })
 })
 
 app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
@@ -73,15 +79,15 @@ app.post('/Vapp/Lesson/getLessonBook', async (req, res) => {
     res.send(jsonfy(single_array))
 })
 
-// app.post('/Vapp/Book/getBookSource', async (req, res) => {
-//     const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.bookid') ? req.body.bookid : 0}`))[0]
-//     res.send(jsonfy(single_array))
-// })
-
 app.post('/Vapp/Book/getBookSource', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id<${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0} order by id desc limit 1`))[0]
+    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0}`))[0]
     res.send(jsonfy(single_array))
 })
+
+// app.post('/Vapp/Book/getBookSource', async (req, res) => {
+//     const single_array = (await db.query(`select * from ${req.table} where id<${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0} order by id desc limit 1`))[0]
+//     res.send(jsonfy(single_array))
+// })
 
 app.post('/Vapp/Challenge/getExamPart', async (req, res) => {
     const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.part_id')) ? req.body.part_id : 0}`))[0]
@@ -94,15 +100,15 @@ app.get('/Vapp/Lesson/getEndLesson', async (req, res) => {
 })
 
 app.post('/book/Book/addReadingAction', (req, res) => {
-    res.send({ code: '200' })
+    res.send({ code: 200 })
 })
 
 app.post('/Vapp/Book/isCollection', (req, res) => {
-    res.send({ code: '200' })
+    res.send({ code: 200 })
 })
 
 app.get('/Vapp/Prereview/addPrereviewLock', (req, res) => {
-    res.send({ code: '200' })
+    res.send({ code: 200 })
 })
 
 app.get('/Vapp/index/getIndexData', (req, res) => {
@@ -120,4 +126,5 @@ app.get('/Vapp/User/refreshUserAction', (req, res) => {
 app.use(express.static(path.resolve('static')))
 app.use(express.static(path.resolve()))
 
-app.listen(80)
+const httpsServer = https.createServer(options, app)
+httpsServer.listen(443)
