@@ -11,6 +11,7 @@ const db = mysql.createPool({
     password: process.env.DB_PASSWORD,
     database: 'compass_kids'
 })
+
 const options = {
     key: fs.readFileSync(path.resolve('keys/project.example.com.key'), 'utf-8'),
     cert: fs.readFileSync(path.resolve('keys/project.example.com_bundle.crt'), 'utf-8')
@@ -37,11 +38,12 @@ const jsonfy = (json_array) => {
 }
 
 const where = {
-    admin:'where classgroupid and lessonname like "G%"',
-    '1Hb(8NL/x6':'where classgroupid and lessonname like "G2A%" and lessonname like "%Dinosaur%"',
-    '50wNp>&%EE':'where classgroupid and lessonname like "G2A%" and lessonname like "%Dinosaur%"',
-    '8nT-U/l62l':'where classgroupid and lessonname="G1B-My Thursday Routine" or lessonname="G1B-A Training Schedule"',
-    'h)B50*3&Hg':'where classgroupid and lessonname="G1B-My Thursday Routine" or lessonname="G1B-A Training Schedule"'
+    admin: 'where classgroupid and lessonname like "G%"',
+    '1Hb(8NL/x6': "where lessonid='923767' or lessonid='923768'",
+    '50wNp>&%EE': "where lessonid='923767' or lessonid='923768'",
+    '8nT-U/l62l': 'where lessonid=816556 or lessonid=816557',
+    'h)B50*3&Hg': 'where lessonid=816556 or lessonid=816557',
+    'sharePage': 'where lessonname="null"'
 }
 
 app.use(express.urlencoded({ extended: false }))
@@ -51,7 +53,8 @@ app.use((req, res, next) => {
 })
 
 const token_check = (req, res, next) => {
-    if (req.query.token) {
+    const token = req.query.token
+    if (where[token]) {
         next()
     }
     else {
@@ -65,20 +68,33 @@ const token_check = (req, res, next) => {
 //     res.send('首页')
 // })
 
-app.get('/Vapp/User/regUserAction', (req, res) => {
-    res.send(req.query.token)
+app.get('/Vapp/User/regUserAction', async (req, res) => {
+    const code = req.query.code
+    if (where[code]) {
+        res.send(req.query.code)
+    }
+    else {
+        res.statusCode = 403
+        res.send('登录查看您课程计划中的课程')
+    }
 })
 
 app.get('/Vapp/Lesson/getStartLessonList', token_check)
 app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
-    const pre_datalist = (await db.query(`select * from ${req.table} ${where}`))[0]
+    const thistoken = _.get(req, 'query.token', 'sharePage')
+    console.log(where[thistoken])
+
+    const pre_datalist = (await db.query(`select * from ${req.table} ${where[thistoken]}`))[0]
     const datalist = jsonfy(pre_datalist)
     // res.send({ datalist, status: 200 })
+    res.send({ datalist: [], status: 200 })
 })
 
 app.get('/Vapp/Lesson/getEndLessonList', token_check)
 app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
-    const thistoken = _.get(req, 'query.code', 'sharePage')
+    const thistoken = _.get(req, 'query.token', 'sharePage')
+    console.log(where[thistoken])
+
     const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
     // const pre_datalist = (await db.query(`select * from ${req.table} ${where} order by classlevel+0 asc,lessonid asc limit ${(page - 1) * 10},10`))[0]
     const pre_datalist = (await db.query(`select * from ${req.table} ${where[thistoken]} order by classlevel+0 asc,lessonid asc limit ${(page - 1) * 10},10`))[0]
