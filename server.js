@@ -57,7 +57,11 @@ app.use((req, res, next) => {
 })
 app.use(expressjwt({
     secret: secretKey,
-    algorithms: ['HS256']
+    algorithms: ['HS256'],
+    getToken(req){
+        return req.query.token
+    }
+    
 }).unless({
     path: ['/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction']
 }))
@@ -78,16 +82,16 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
         const login = {}
         const login_key = Object.keys(req.query)[0]
         login[login_key] = req.query[login_key]
-        data = (await db.query('select * from users where ? and ?', [{ passwd }, { login }]))[0]
+        data = (await db.query('select * from users where ? and ?', [{ passwd }, login]))[0]
     }
+    const id = _.get(data, '0.id')
 
-
-    if (data) {
-        const token = jwt.sign(data.id, secretKey)
+    if (id) {
+        const token = jwt.sign({ id }, secretKey, { algorithm: 'HS256' })
         res.send(token)
     }
     else {
-        req.statusCode = 404
+        res.statusCode = 404
         res.send('没有这样的用户哦！')
     }
 })
