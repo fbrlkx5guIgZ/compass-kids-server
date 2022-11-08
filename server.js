@@ -29,6 +29,7 @@ const jsonfy = (json_array) => {
                 }
             }
         })
+        // return json_array
         if (json_array.length == 1) {
             return json_array[0]
         }
@@ -50,6 +51,9 @@ const where = {
     'sharePage': 'where false',
 }
 
+app.use(express.static(path.resolve('static')))
+app.use(express.static(path.resolve()))
+
 app.use(express.urlencoded({ extended: false }))
 app.use((req, res, next) => {
     req.table = req.path.split('/').filter(value => value).join('_')
@@ -58,10 +62,10 @@ app.use((req, res, next) => {
 app.use(expressjwt({
     secret: secretKey,
     algorithms: ['HS256'],
-    getToken(req){
-        return req.query.token
+    getToken(req) {
+        return req.query.token || req.body.token
     }
-    
+
 }).unless({
     path: ['/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction']
 }))
@@ -77,11 +81,17 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
 
     //低级权限，账号密码
     else {
-        const passwd = req.query.passwd
-        delete req.query.passwd
-        const login = {}
-        const login_key = Object.keys(req.query)[0]
-        login[login_key] = req.query[login_key]
+        const { user, phone, email, openid, passwd, code } = req.query
+        const login = { user, phone, email, openid }
+        Object.keys(login).map(key => {//删除空值
+            if (!login[key] && Object.keys(login).length > 1) {
+                delete login[key]
+            }
+        }).map(key => {//删除余值
+            if (Object.keys(login).length > 1) {
+                delete login[key]
+            }
+        })
         data = (await db.query('select * from users where ? and ?', [{ passwd }, login]))[0]
     }
     const id = _.get(data, '0.id')
@@ -120,65 +130,78 @@ app.get('/Vapp/User/resetUserAction', async (req, res) => {//更新用户信息�
     }
     else {
         res.statusCode = 401
-        res.send('注册码无效！')
+        res.send('注册码无效')
     }
 })
 
 app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
-    const token = _.get(req, 'query.token', 'sharePage')
-    // console.log(where[token])
+    const id = req.auth.id
+    const data = (await db.query('select * from plan where ?', { id }))[0]
+    const detail = _.get(data, '0.detail')
 
-    const pre_datalist = (await db.query(`select * from ${req.table} ${where[token]}`))[0]
-    const datalist = jsonfy(pre_datalist)
-    // res.send({ datalist, status: 200 })
-    res.send({ datalist: [], status: 200 })
+    if (detail) {
+        const pre_datalist = (await db.query('select * from ' + req.table + ' where ? order by classlevel+0 desc, lessonid desc', detail))[0]
+        // const datalist = jsonfy(pre_datalist)
+        const datalist = []
+        res.send({ datalist, status: 200 })
+    }
+    else {
+        res.statusCode = 404
+        res.send('没有课程计划！')
+    }
 })
 
 app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
-    const token = _.get(req, 'query.token', 'sharePage')
-    // console.log(where[token])
+    const id = req.auth.id
+    const data = (await db.query('select * from plan where ?', { id }))[0]
+    const detail = _.get(data, '0.detail')
 
-    const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
-    // const pre_datalist = (await db.query(`select * from ${req.table} ${where} order by classlevel+0 asc,lessonid asc limit ${(page - 1) * 10},10`))[0]
-    const pre_datalist = (await db.query(`select * from ${req.table} ${where[token]} order by classlevel+0 desc, lessonid desc limit ${(page - 1) * 10},10`))[0]
-    const datalist = jsonfy(pre_datalist)
-    res.send({ datalist, status: 200 })
+    if (detail) {
+        const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
+        const pre_datalist = (await db.query('SELECT * FROM userlesson right join compass_kids.vapp_lesson_getendlessonlist on userlesson.lessonid=vapp_lesson_getendlessonlist.lessonid and ? where ? order by classlevel+0 desc, vapp_lesson_getendlessonlist.lessonid desc limit ?,10', [{ uid: id }, detail, (page - 1) * 10]))[0]
+        const datalist = jsonfy(pre_datalist)
+        res.send({ datalist, status: 200 })
+    }
+    else {
+        res.statusCode = 404
+        res.send('没有课程计划！')
+    }
 })
 
 app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
     const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
-    const pre_datalist = (await db.query(`select * from ${req.table} order by lessonid asc limit ${(page - 1) * 10},10`))[0]
+    const pre_datalist = (await db.query('select * from ' + req.table + ' order by lessonid asc limit ?,10', (page - 1) * 10))[0]
     const datalist = jsonfy(pre_datalist)
     res.send({ datalist, status: 200, intenum: '4' })
 })
 
 app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.lessonid')) ? req.body.lessonid : 0}${/^\d+$/.test(_.get(req, 'body.lessontype')) ? req.body.lessontype : 0}`))[0]
+    const id = _.get(req, 'body.lessonid') + _.get(req, 'body.lessontype')
+    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     res.send(jsonfy(single_array))
 })
 
 app.post('/Vapp/Lesson/getLessonBook', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.classid')) ? req.body.classid : 0}`))[0]
+    const id = _.get(req, 'body.classid')
+    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     res.send(jsonfy(single_array))
 })
 
 app.post('/Vapp/Book/getBookSource', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0}`))[0]
+    const id = _.get(req, 'body.bookid')
+    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     res.send(jsonfy(single_array))
 })
 
-// app.post('/Vapp/Book/getBookSource', async (req, res) => {
-//     const single_array = (await db.query(`select * from ${req.table} where id<${/^\d+$/.test(_.get(req, 'body.bookid')) ? req.body.bookid : 0} order by id desc limit 1`))[0]
-//     res.send(jsonfy(single_array))
-// })
-
 app.post('/Vapp/Challenge/getExamPart', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'body.part_id')) ? req.body.part_id : 0}`))[0]
+    const id = _.get(req, 'body.part_id')
+    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     res.send(jsonfy(single_array))
 })
 
 app.get('/Vapp/Lesson/getEndLesson', async (req, res) => {
-    const single_array = (await db.query(`select * from ${req.table} where id=${/^\d+$/.test(_.get(req, 'query.lessonid')) ? req.query.lessonid : 0}`))[0]
+    const id = _.get(req, 'query.lessonid')
+    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     res.send(jsonfy(single_array))
 })
 
@@ -206,12 +229,9 @@ app.get('/Vapp/User/refreshUserAction', (req, res) => {
     res.sendFile(path.resolve('Vapp/User/refreshUserAction' + '.json'))
 })
 
-app.use(express.static(path.resolve('static')))
-app.use(express.static(path.resolve()))
-
 app.use(function (err, req, res, next) {
     if (err.name === 'UnauthorizedError') {
-        res.status(401).send('invalid token')
+        res.status(401).send('请先登录')
     }
 })
 
