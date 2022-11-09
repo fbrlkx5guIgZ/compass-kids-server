@@ -178,7 +178,9 @@ app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
 
 app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
     const id = _.get(req, 'body.lessonid') + _.get(req, 'body.lessontype')
-    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
+    // const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
+    const uid = req.auth.id
+    const single_array = (await db.query('SELECT * FROM vapp_prereview_getprereviewresource left join (userview left join userlesson on cast(userview.id/10 as unsigned)=userlesson.lessonid and ?) on userview.id=vapp_prereview_getprereviewresource.id and ? where userview.id=?;', [{ uid }, { uid }, id]))[0]
     res.send(jsonfy(single_array))
 })
 
@@ -214,8 +216,19 @@ app.post('/Vapp/Book/isCollection', (req, res) => {
     res.send({ code: 200 })
 })
 
-app.get('/Vapp/Prereview/addPrereviewLock', (req, res) => {
-    res.send({ code: 200 })
+app.get('/Vapp/Prereview/addPrereviewLock', async (req, res) => {
+    const uid = req.auth.id
+    const id = req.query.lessonid + req.query.type
+    const index = Number(req.query.lock) || 0
+
+    const single_array = (await db.query('select * from userview where ? and ?', [{ id }, { uid }]))[0]
+    const old_index = _.get(single_array, '0.index')
+    if (old_index <= index) {
+        const lock = `[${'0,'.repeat(index+1)}]`
+        await db.query('update userview set ?', { index, lock })
+    }
+
+    res.send('ok')
 })
 
 app.get('/Vapp/index/getIndexData', (req, res) => {
