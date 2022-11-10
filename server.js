@@ -116,6 +116,7 @@ app.get('/Vapp/User/regUserAction', async (req, res) => {//新用户注册
 })
 
 app.get('/Vapp/User/resetUserAction', async (req, res) => {//更新用户信息，要求是通过高级验证
+    delete req.query.token
     const code = req.query.code
     delete req.query.code
     const data = (await db.query('select id from users where ?', { code }))[0]
@@ -180,7 +181,7 @@ app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
     const id = _.get(req, 'body.lessonid') + _.get(req, 'body.lessontype')
     // const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     const uid = req.auth.id
-    const single_array = (await db.query('SELECT * FROM vapp_prereview_getprereviewresource left join (userview left join userlesson on cast(userview.id/10 as unsigned)=userlesson.lessonid and ?) on userview.id=vapp_prereview_getprereviewresource.id and ? where userview.id=?;', [{ uid }, { uid }, id]))[0]
+    const single_array = (await db.query('SELECT * FROM vapp_prereview_getprereviewresource left join (userview left join userlesson on left(userview.uid_id,length(userview.uid_id)-1)=concat(userlesson.id,"_",userlesson.lessonid)) on userview.id=vapp_prereview_getprereviewresource.id where vapp_prereview_getprereviewresource.id=? and ?;', [ id, { uid }]))[0]
     res.send(jsonfy(single_array))
 })
 
@@ -219,16 +220,39 @@ app.post('/Vapp/Book/isCollection', (req, res) => {
 app.get('/Vapp/Prereview/addPrereviewLock', async (req, res) => {
     const uid = req.auth.id
     const id = req.query.lessonid + req.query.type
+    const uid_id = uid + '_' + id
     const index = Number(req.query.lock) || 0
 
-    const single_array = (await db.query('select * from userview where ? and ?', [{ id }, { uid }]))[0]
-    const old_index = _.get(single_array, '0.index')
+    const single_array = (await db.query('select * from userview where ?', { uid_id }))[0]
+    const old_index = _.get(single_array, '0.index') || 0
     if (old_index <= index) {
-        const lock = `[${'0,'.repeat(index+1)}]`
-        await db.query('update userview set ?', { index, lock })
+        const lock = `[${'0,'.repeat(index + 1)}]`
+        console.log(lock)
+        await db.query('insert into userview set ? on duplicate key update ?', [{ index, lock, id, uid, uid_id }, { index, lock, id, uid, uid_id }])
     }
-
     res.send('ok')
+
+    const json = await db.query('select * from vapp_prereview_getprereviewresource where ?', { id })[0]
+    const count = Number(_.get(json, '0.count'))
+    if (index >= count) {
+        let { ycompnum, compnum, precomplete, complete, yxresetflg, fxresetflg } = await db.query('SELECT * FROM compass_kids.userlesson where lessonid=?;', req.query.lessonid)[0][0]
+        if (req.query.type == 1) {
+            if (!yxresetflg) {
+                ycompnum = ycompnum ? ycompnum + 1 : 1
+                precomplete = 1
+                yxresetflg = 1
+                await db.query('update userlesson set ? where id=?', [{ ycompnum, precomplete, yxresetflg }, req.query.lessonid])
+            }
+        }
+        else if (req.query.type == 2) {
+            if (!fxresetflg) {
+                compnum = compnum ? compnum + 1 : 1
+                complete = 1
+                fxresetflg = 1
+                await db.query('update userlesson set ? where id=?', [{ compnum, complete, fxresetflg }, req.query.lessonid])
+            }
+        }
+    }
 })
 
 app.get('/Vapp/index/getIndexData', (req, res) => {
