@@ -67,7 +67,7 @@ app.use(expressjwt({
     }
 
 }).unless({
-    path: ['/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction']
+    path: ['/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction', '/Vapp/index/getIndexData']
 }))
 
 app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一个token
@@ -108,6 +108,7 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
 
 app.get('/Vapp/User/regUserAction', async (req, res) => {//新用户注册
     let data = ''
+    delete req.query.token
     await db.query('insert into users set ?', req.query).catch((err) => {
         res.statusCode = 400
         data = err
@@ -181,7 +182,7 @@ app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
     const id = _.get(req, 'body.lessonid') + _.get(req, 'body.lessontype')
     // const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
     const uid = req.auth.id
-    const single_array = (await db.query('SELECT * FROM vapp_prereview_getprereviewresource left join (userview left join userlesson on left(userview.uid_id,length(userview.uid_id)-1)=concat(userlesson.id,"_",userlesson.lessonid)) on userview.id=vapp_prereview_getprereviewresource.id where vapp_prereview_getprereviewresource.id=? and ?;', [ id, { uid }]))[0]
+    const single_array = (await db.query('SELECT * FROM vapp_prereview_getprereviewresource left join (userview left join userlesson on left(userview.uid_id,length(userview.uid_id)-1)=concat(userlesson.id,"_",userlesson.lessonid)) on userview.id=vapp_prereview_getprereviewresource.id where vapp_prereview_getprereviewresource.id=? and ?;', [id, { uid }]))[0]
     res.send(jsonfy(single_array))
 })
 
