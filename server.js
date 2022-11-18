@@ -162,9 +162,9 @@ app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
     const limit_time = Date.now().toString().slice(0, -3)
     const lessonname = '%' + req.query.searchString + '%'
     const pre_datalist = req.query.searchString ?
-        (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where lessonname like ? and userlesson.starttime < ? and ? order by classlevel+0 desc, vapp_lesson_getendlessonlist.lessonid desc limit ?,10;', [lessonname, limit_time, { id }, (page - 1) * 10]))[0]
+        (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where lessonname like ? and userlesson.starttime < ? and ? order by classlevel+0 desc, vapp_lesson_getendlessonlist.lessonno+0 desc limit ?,10;', [lessonname, limit_time, { id }, (page - 1) * 10]))[0]
         :
-        (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? order by classlevel+0 desc, vapp_lesson_getendlessonlist.lessonid desc limit ?,10;', [limit_time, { id }, (page - 1) * 10]))[0]
+        (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? order by classlevel+0 desc, vapp_lesson_getendlessonlist.lessonno+0 desc limit ?,10;', [limit_time, { id }, (page - 1) * 10]))[0]
     const datalist = pre_datalist
     if (datalist.length) {
         res.send({ datalist, status: 200 })
@@ -210,8 +210,8 @@ app.post('/Vapp/Challenge/getExamPart', async (req, res) => {
 
 app.get('/Vapp/Lesson/getEndLesson', async (req, res) => {
     const id = _.get(req, 'query.lessonid')
-    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
-    res.send(jsonfy(single_array))
+    const datalist = (await db.query('select * from vapp_lesson_getendlessonlist where lessonid=?', id))[0]
+    res.send(Object.assign({ "tabBarList": [{ "name": "预习AI课", "type": 1 }, { "name": "复习AI课", "type": 2 }], "tabBarList2": [{ "name": "基础关", "type": 1 }, { "name": "提升关", "type": 2 }] }, { id }, { datalist }))
 })
 
 app.post('/book/Book/addReadingAction', (req, res) => {
