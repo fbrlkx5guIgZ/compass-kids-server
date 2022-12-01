@@ -39,18 +39,6 @@ const jsonfy = (json_array) => {
     }
 }
 
-const where = {
-    admin: 'where classgroupid and lessonname like "G%"',
-    '1Hb(8NL/x6': "where lessonid='923767' or lessonid='923768'",
-    '50wNp>&%EE': "where lessonid='923767' or lessonid='923768'",
-    '8nT-U/l62l': 'where lessonid=816556 or lessonid=816557',
-    'h)B50*3&Hg': 'where lessonid=816556 or lessonid=816557',
-    'Oj@P!eD70kNk': 'where lessonid >= 1010225 and lessonid <= 1010228',
-    '1)G*1hbKUR07': 'where lessonid >= 1010225 and lessonid <= 1010228',
-
-    'sharePage': 'where false',
-}
-
 app.use(express.static(path.resolve('static')))
 // app.use(express.static(path.resolve()))
 
@@ -139,7 +127,7 @@ app.get('/Vapp/User/resetUserAction', async (req, res) => {//更新用户信息�
 app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
     const id = req.auth.id
 
-    const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
+    const page = /^\d+$/.test(_.get(req, 'query.page')) > 0 ? req.query.page : 1
     const limit_time = (Date.now() + Date.UTC(1970, 0, 8)).toString().slice(0, -3)
     const pre_datalist = (await db.query('SELECT * FROM compass_kids.vapp_lesson_getStartLessonList right join userlesson on vapp_lesson_getStartLessonList.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? order by classlevel+0 desc, vapp_lesson_getStartLessonList.lessonid desc limit ?,10;', [limit_time, { id }, (page - 1) * 10]))[0]
     // const pre_datalist = (await db.query('SELECT * FROM userlesson right join compass_kids.vapp_lesson_getStartLessonList on userlesson.lessonid=vapp_lesson_getStartLessonList.lessonid and ? where ? order by classlevel+0 desc, vapp_lesson_getStartLessonList.lessonid desc limit ?,10', [{ uid: id }, detail, (page - 1) * 10]))[0]
@@ -192,7 +180,8 @@ app.post('/Vapp/Prereview/getPrereviewResource', async (req, res) => {
 
 app.post('/Vapp/Lesson/getLessonBook', async (req, res) => {
     const id = _.get(req, 'body.classid')
-    const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
+    // const single_array = (await db.query('select * from ' + req.table + ' where ?', { id }))[0]
+    const single_array = {}
     res.send(jsonfy(single_array))
 })
 
