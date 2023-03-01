@@ -86,11 +86,11 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
         })
         data = (await db.query('select * from users where ? and ?', [{ passwd }, login]))[0]
     }
-    const id = _.get(data, '0.id')
+    const { id, admin } = _.get(data, '0')
 
     if (id) {
         const token = jwt.sign({ id }, secretKey, { algorithm: 'HS256' })
-        res.send(token)
+        res.send({ token, admin })
     }
     else {
         res.statusCode = 404
@@ -132,7 +132,7 @@ app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
     const id = req.auth.id
 
     const page = /^\d+$/.test(_.get(req, 'query.page')) > 0 ? req.query.page : 1
-    const limit_time = (Date.now() + Date.UTC(1970, 0, 8)).toString().slice(0, -3)
+    const limit_time = (Date.now() + Date.UTC(1970, 0, 15)).toString().slice(0, -3)
     const pre_datalist = (await db.query('SELECT * FROM compass_kids.vapp_lesson_getStartLessonList right join userlesson on vapp_lesson_getStartLessonList.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? order by classleve desc, vapp_lesson_getStartLessonList.lessonid desc limit ?,10;', [limit_time, { id }, (page - 1) * 10]))[0]
     const datalist = jsonfy(pre_datalist)
     if (datalist.length) {
@@ -161,7 +161,7 @@ app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
                 return
             }
             else {
-                limit_time = (Date.now() + Date.UTC(1970, 0, 8)).toString().slice(0, -3)
+                limit_time = (Date.now() + Date.UTC(1970, 0, 15)).toString().slice(0, -3)
             }
         }
     }
@@ -278,6 +278,37 @@ app.get('/Vapp/User/userBindAction', (req, res) => {
 
 app.get('/Vapp/User/refreshUserAction', (req, res) => {
     res.sendFile(path.resolve('Vapp/User/refreshUserAction' + '.json'))
+})
+
+app.get('/setTime', async (req, res) => {
+    const { name, old_time, delta_time } = req.query
+    let id = req.auth.id
+
+    if (name && Number(delta_time + id + old_time)) {
+        const { admin } = (await db.query('SELECT * FROM compass_kids.users where ?', { id }))[0][0]
+        if (admin) {
+            const user = (await db.query('SELECT * FROM compass_kids.users where ?', { name }))[0]
+            id = _.get(user, '0.id')
+            if (!id) {
+                res.statusCode = 404
+                res.send('没有课程计划！')
+                return
+            }
+            else {
+                const connection = mysql.createPool({
+                    host: process.env.DB_HOST,
+                    user: process.env.DB_USER,
+                    password: process.env.DB_PASSWORD,
+                    database: 'compass_kids',
+                    multipleStatements: true
+                })
+                await connection.query('set sql_safe_updates=0;update userlesson set starttime=starttime+? where ? and starttime>=?;', [delta_time, { id }, old_time])
+                connection.end()
+                res.send('')
+                return
+            }
+        }
+    }
 })
 
 app.use(function (err, req, res, next) {
