@@ -1,32 +1,13 @@
 const express = require('express');
-const mysql = require('mysql2/promise');
-const https = require('https');
-const http = require('http');
-const fs = require('fs');
 const path = require('path');
 const _ = require('lodash');
 const { expressjwt } = require('express-jwt');
 const jwt = require('jsonwebtoken');
-
-
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    "port": 31011,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: 'compass_kids',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-    connectTimeout: 20000, // 设置连接超时时间为20秒
-    // acquireTimeout: 20000  // 设置获取连接的超时时间为20秒
-})
-
-const options = {
-    key: fs.readFileSync(path.resolve('vapp/keys/project.example.com.key'), 'utf-8'),
-    cert: fs.readFileSync(path.resolve('vapp/keys/project.example.com_bundle.crt'), 'utf-8')
-}
-const secretKey = process.env.JWT_SECRET;const LIMIT_DAY = 15
+const pool = require('./db'); // 导入共享的连接池
+const routes = require('./routes.json'); // 导入路由配置
+const deleteUser = require('./deleteUser'); // 导入删除用户的中间件
+const secretKey = require('./config.json').JWT.secretKey
+const LIMIT_DAY = 15
 
 const parseToJSON = (json_array) => {
     if (Array.isArray(json_array)) {
@@ -70,28 +51,25 @@ app.use(expressjwt({
 
 app.get('/', (req, res) => {
     // res.sendFile(path.resolve('static', 'index.html'))
-    res.send('这是 Compass-Kids 公司的主页！')
-})
-
-app.get(/^(\/)*tingyu/, (req, res) => {
-    res.sendFile(path.resolve('sideload/_.html'))
-    // res.send('这是一个奇怪的主页！') 
+    res.send('<p>这是 Compass-Kids 公司的主页！<p><a href="https://beian.miit.gov.cn/" target="_blank">沪ICP备2022030065号-1</a>')
 })
 
 app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一个token
-    let data = {}
+    let data = {} // 用于存储查询结果
+    delete req.query.token // 删除token，防止被误用
 
-    //高级权限
+    //高级权限，code验证
     const code = req.query.code
     if (req.query.code) {
-        data = (await pool.query('select * from users where ?', { code }))[0]
+        const [rows] = await pool.query('select * from users where ?', { code })
+        data = rows
     }
 
     //低级权限，账号密码
     else {
         const { user, phone, email, openid, passwd } = req.query
         const login = { user, phone, email, openid }
-        Object.keys(login).map(key => {//删除空值
+        Object.keys(login).map(key => { //删除空值
             if (!login[key] && Object.keys(login).length > 1) {
                 delete login[key]
             }
@@ -100,28 +78,22 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
                 delete login[key]
             }
         })
-        data = (await pool.query('select * from users where ? and ?', [{ passwd }, login]))[0]
+        const [rows] = await pool.query('select * from users where ? and ?', [{ passwd }, login])
+        data = rows
     }
-    try {
-        const { id, admin } = data[0]
 
-        if (id) {
-            if (admin) {
-                res.statusCode = 206
-            }
-            const token = jwt.sign({ id }, secretKey, { algorithm: 'HS256' })
-            res.send(token)
+    const [{ id, admin }] = data // 获取用户ID和管理员状态
+    if (id) {
+        if (admin) { // 如果是管理员，返回206状态码
+            res.statusCode = 206
         }
-        else {
-            res.statusCode = 404
-            res.send('没有这样的用户哦！')
-        }
-    } catch (error) {
+        const token = jwt.sign({ id }, secretKey, { algorithm: 'HS256' })
+        res.send(token)
+    }
+    else { // 如果没有找到用户，返回404状态码
         res.statusCode = 404
-        res.send('没有这样的用户哦！')
+        res.send('用户不存在或密码错误')
     }
-
-
 })
 
 app.get('/Vapp/User/regUserAction', async (req, res) => {//新用户注册
@@ -139,7 +111,7 @@ app.get('/Vapp/User/resetUserAction', async (req, res) => {//更新用户信息�
     const code = req.query.code
     delete req.query.code
     const data = (await pool.query('select id from users where ?', { code }))[0]
-    
+
     let id
     try {
         id = data[0]['id']
@@ -158,17 +130,32 @@ app.get('/Vapp/User/resetUserAction', async (req, res) => {//更新用户信息�
     }
 })
 
-app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
-    const id = req.auth.id
+app.get('/Vapp/index/getIndexData', (req, res) => {//获取首页数据
+    res.sendFile(path.resolve('Vapp/index/getIndexData' + '.json'))
+})
 
-    let page
-    try {
-        page = req.query.page.match(/\d+/)[0]
-    } catch (error) { }
-    if (!page > 0) {
+// 用户验证中间件
+const checkUser = require('./checkUser');
+const e = require('express');
+app.use(checkUser);
+
+app.delete(routes.deleteUser, deleteUser); // 删除用户
+
+app.get('/Vapp/Lesson/getStartLessonList', async (req, res) => {
+    res.status(404).send('暂时不支持获取开始课程列表！')
+    return
+
+    const id = req.auth.id
+    let page = req.query.page || 1 // 获取页码，如果没有提供则默认为1
+    if (typeof page === 'string') { // 如果页码是字符串，尝试转换为数字
+        page = page.match(/\d+/) ? parseInt(page.match(/\d+/)[0]) : 1
+    }else if (typeof page !== 'number') { // 如果页码不是数字，设置为1
         page = 1
     }
-    const limit_time = (Date.now() + Date.UTC(1970, 0, LIMIT_DAY)).toString().slice(0, -3)
+    if (page < 1) {
+        page = 1
+    }
+    const limit_time = (Date.now() + Date.UTC(1970, 0, LIMIT_DAY)).toString().slice(0, -3) // 设置为当前时间加上限制天数
     const pre_datalist = (await pool.query('SELECT * FROM compass_kids.vapp_lesson_getStartLessonList right join userlesson on vapp_lesson_getStartLessonList.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? order by classleve desc, vapp_lesson_getStartLessonList.lessonid desc limit ?,10;', [limit_time, { id }, (page - 1) * 10]))[0]
     const datalist = parseToJSON(pre_datalist)
     if (datalist.length) {
@@ -186,6 +173,7 @@ app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
     let id = req.auth.id
     let limit_time = Date.now().toString().slice(0, -3)
 
+    // 如果是管理员，获取指定用户的课程计划
     if (name) {
         const { admin } = (await pool.query('SELECT * FROM compass_kids.users where ?', { id }))[0][0]
         if (admin) {
@@ -197,12 +185,13 @@ app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
                 return
             }
             else {
-                limit_time = (Date.now() + Date.UTC(1970, 0, LIMIT_DAY)).toString().slice(0, -3)
+                limit_time = (Date.now() + Date.UTC(1970, 0, LIMIT_DAY)).toString().slice(0, -3) // 设置为当前时间加上限制天数
             }
         }
     }
 
-    let page
+    let page = 1
+    // 获取页码，如果没有提供则默认为1
     try {
         page = req.query.page.match(/\d+/)[0]
     } catch (error) { }
@@ -210,20 +199,42 @@ app.get('/Vapp/Lesson/getEndLessonList', async (req, res) => {
         page = 1
     }
 
-    req.query.searchString = req.query.searchString || ''
-    const lessonname = '%' + req.query.searchString + '%'
-    const pre_datalist = (await pool.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where lessonname like ? and userlesson.starttime < ? and ? and classlevel != 0 order by classlevel desc, vapp_lesson_getendlessonlist.lessonno desc limit ?,10;', [lessonname, limit_time, { id }, (page - 1) * 10]))[0]
-    const datalist = pre_datalist
-    if (datalist.length) {
-        res.send({ datalist, status: 200 })
+    if (req.query.lessonname) {
+        const lessonname = req.query.lessonname
+        const lessonname_like = '%' + lessonname + '%'
+        // 查询课程计划列表 
+        // 拼接: 课程序号相同 【课程列表】拼接【用户排课】
+        // 条件: 课程名称 开始时间 班级等级不为0 用户ID
+        // 排序: 班级等级 课程序号
+        // 限制: 每页10条数据
+        const [pre_datalist] = await pool.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where lessonname like ? and userlesson.starttime < ? and ? and   classlevel != 0 order by classlevel desc, vapp_lesson_getendlessonlist.lessonno desc limit ?, 10;', [lessonname_like, limit_time, { id }, (page - 1) * 10])
+        const datalist = pre_datalist
+        if (datalist.length) {
+            res.send({ datalist, status: 200 })
+        }
+        else {
+            res.status(404).send('没有课程计划！')
+        }
     }
+
     else {
-        res.statusCode = 404
-        res.send('没有课程计划！')
+        // 查询课程计划列表 
+        // 拼接: 课程序号相同 【课程列表】拼接【用户排课】
+        // 条件: 用户ID 开始时间 班级等级不为0
+        // 排序: 班级等级 课程序号
+        // 限制: 每页10条数据
+        const [pre_datalist] = await pool.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist right join userlesson on vapp_lesson_getendlessonlist.lessonid=userlesson.lessonid where userlesson.starttime < ? and ? and classlevel != 0 order by classlevel desc, vapp_lesson_getendlessonlist.lessonno desc limit ?, 10;', [limit_time, { id }, (page - 1) * 10])
+        const datalist = pre_datalist
+        if (datalist.length) {
+            res.send({ datalist, status: 200 })
+        }
+        else {
+            res.status(404).send('没有课程计划！')
+        }
     }
 })
 
-app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => {
+app.get('/Vapp/Lesson/getEndLessonCmpflg', async (req, res) => { // 获取课程计划完成标志
     const page = /^\d+$/.test(_.get(req, 'query.page')) ? req.query.page : 1
     const pre_datalist = (await pool.query('select * from ' + req.table + ' order by lessonid asc limit ?,10', (page - 1) * 10))[0]
     const datalist = parseToJSON(pre_datalist)
@@ -310,10 +321,6 @@ app.get('/Vapp/Prereview/addPrereviewLock', async (req, res) => {
     }
 })
 
-app.get('/Vapp/index/getIndexData', (req, res) => {
-    res.sendFile(path.resolve('Vapp/index/getIndexData' + '.json'))
-})
-
 app.get('/Vapp/User/userBindAction', (req, res) => {
     res.sendFile(path.resolve('Vapp/User/userBindAction' + '.json'))
 })
@@ -355,3 +362,4 @@ app.use(function (err, req, res, next) {
 })
 
 app.listen(80)
+
