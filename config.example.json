@@ -1,36 +1,27 @@
 {
-    "domain": {
-        "root": "example.com",
-        "static": "static.example.com"
-    },
-    "mysql": {
-        "host": "example.com",
-        "port": 3306,
-        "user": "user",
-        "password": "password",
-        "database": "database"
-    },
-    "COS": {
-        "SecretId": "SecretId",
-        "SecretKey": "SecretKey",
-        "Bucket": "Bucket",
-        "Region": "Region"
-    },
-    "source": {
-        "base": "https://origin.com",
-        "resourceBase": [
-            "https://resource1.origin.com",
-            "https://resource2.origin.com"
-        ],
-        "user": [
-            {
-                "userId": 0,
-                "sessonId": 0
-            },
-            {
-                "userId": 1,
-                "sessionId": 1
-            }
-        ]
-    }
+  "mysql": {
+    "host": "your_mysql_host",
+    "port": 3306,
+    "user": "your_username",
+    "password": "your_password",
+    "database": "your_database_name"
+  },
+  "COS": {
+    "SecretId": "your_cos_secret_id",
+    "SecretKey": "your_cos_secret_key",
+    "Bucket": "your_bucket_name",
+    "Region": "your_region_code"
+  },
+  "secretKey": "replace_with_random_jwt_secret",
+  "limitDay": 15,
+  "formPath": "path/to/your/registration_excel.xlsx",
+  "syncFormPath": "path/to/your/sync_excel.xlsx",
+  "blockLessonId": [
+    1001,
+    1002
+  ],
+  "publicLessonId": [
+    2001,
+    2002
+  ]
 }
