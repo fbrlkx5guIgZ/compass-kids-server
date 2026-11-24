@@ -12,7 +12,12 @@
     "Bucket": "your_bucket_name",
     "Region": "your_region_code"
   },
-  "secretKey": "replace_with_random_jwt_secret",
+  "JWT": {
+    "secretKey": "replace_with_random_jwt_secret"
+  },
+  "environment": {
+    "note": "DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, JWT_SECRET, HOST, PORT and ALLOWED_ORIGINS override this file"
+  },
   "limitDay": 15,
   "formPath": "path/to/your/registration_excel.xlsx",
   "syncFormPath": "path/to/your/sync_excel.xlsx",
