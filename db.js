@@ -4,11 +4,11 @@ const config = require('./config.json'); // 导入配置文件
 
 // 创建MySQL连接池
 const pool = createPool({
-    host: config.mysql.host,
-    port: config.mysql.port,
-    user: config.mysql.user,
-    password: config.mysql.password,
-    database: config.mysql.database,
+    host: process.env.DB_HOST || config.mysql.host,
+    port: Number(process.env.DB_PORT || config.mysql.port),
+    user: process.env.DB_USER || config.mysql.user,
+    password: process.env.DB_PASSWORD || config.mysql.password,
+    database: process.env.DB_NAME || config.mysql.database,
 });
 
 module.exports = pool;

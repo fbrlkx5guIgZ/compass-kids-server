@@ -6,7 +6,11 @@ const jwt = require('jsonwebtoken');
 const pool = require('./db'); // 导入共享的连接池
 const routes = require('./routes.json'); // 导入路由配置
 const deleteUser = require('./deleteUser'); // 导入删除用户的中间件
-const secretKey = require('./config.json').JWT.secretKey
+const config = require('./config.json')
+const secretKey = process.env.JWT_SECRET || config.JWT.secretKey
+if (!secretKey) {
+    throw new Error('JWT_SECRET is required')
+}
 const LIMIT_DAY = 15
 
 const parseToJSON = (json_array) => {
@@ -31,6 +35,28 @@ const parseToJSON = (json_array) => {
 
 
 const app = express()
+app.disable('etag')
+
+const allowedOrigins = new Set(
+    (process.env.ALLOWED_ORIGINS || '')
+        .split(',')
+        .map(origin => origin.trim())
+        .filter(Boolean)
+)
+
+app.use((req, res, next) => {
+    const origin = req.get('origin')
+    if (allowedOrigins.has(origin)) {
+        res.set('Access-Control-Allow-Origin', origin)
+        res.set('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+        res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+        res.set('Access-Control-Max-Age', '600')
+        res.vary('Origin')
+    }
+    res.set('Cache-Control', 'no-store')
+    if (req.method === 'OPTIONS') return res.sendStatus(204)
+    next()
+})
 
 
 app.use(express.urlencoded({ extended: false }))
@@ -46,12 +72,17 @@ app.use(expressjwt({
     }
 
 }).unless({
-    path: ['/', '/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction', '/Vapp/index/getIndexData']
+    path: ['/', '/healthz', '/login', '/Vapp/User/regUserAction', '/Vapp/User/resetUserAction', '/Vapp/index/getIndexData']
 }))
 
 app.get('/', (req, res) => {
     // res.sendFile(path.resolve('static', 'index.html'))
     res.send('<p>这是 Compass-Kids 公司的主页！<p><a href="https://beian.miit.gov.cn/" target="_blank">沪ICP备2022030065号-1</a>')
+})
+
+app.get('/healthz', async (req, res) => {
+    await pool.query('SELECT 1')
+    res.send({ status: 'ok' })
 })
 
 app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一个token
@@ -94,6 +125,15 @@ app.get('/login', async (req, res) => {//可以靠两种验证登录，返回一
         res.statusCode = 404
         res.send('用户不存在或密码错误')
     }
+})
+
+app.get('/Vapp/User/getUserInfo', async (req, res) => {
+    const [users] = await pool.query(
+        'SELECT id, user, phone, email, name, admin FROM users WHERE id = ? AND is_deleted = 0 LIMIT 1',
+        [req.auth.id]
+    )
+    if (!users.length) return res.status(404).send('没有这样的用户哦！')
+    res.send(users[0])
 })
 
 app.get('/Vapp/User/regUserAction', async (req, res) => {//新用户注册
@@ -361,5 +401,7 @@ app.use(function (err, req, res, next) {
     }
 })
 
-app.listen(80)
+const port = Number(process.env.PORT || 80)
+const host = process.env.HOST || '0.0.0.0'
+app.listen(port, host)
 
