@@ -47,6 +47,11 @@ The host service reads `/etc/compass-kids/server.env`; the backup reads
 `/etc/compass-kids/server-backup.env`. Both require database credentials and
 `JWT_SECRET`.
 
-Offline dashboard and maintenance scripts read database and Tencent COS
-settings from the environment. `offline-tools.env.example` lists the required
-variable names using placeholders only; keep real values outside Git.
+The `dashboard/` and `worm/` trees are legacy copies whose active versions are
+maintained in separate projects. They are outside the production operations
+scope of this repository. In particular, local files under
+`dashboard/custom/` must never be staged or committed.
+
+TLS certificates and private keys are managed by Nginx Proxy Manager at
+runtime and are intentionally outside this repository. The API server does
+not terminate TLS or load files from `vapp/keys/`.
