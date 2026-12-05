@@ -1,6 +1,6 @@
 // db.js
 const { createPool } = require('mysql2/promise');
-const config = require('./config.json'); // 导入配置文件
+const config = require('./config'); // 导入运行配置或公开示例配置
 
 // 创建MySQL连接池
 const pool = createPool({

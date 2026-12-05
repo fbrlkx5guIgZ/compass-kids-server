@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 const pool = require('./db'); // 导入共享的连接池
 const routes = require('./routes.json'); // 导入路由配置
 const deleteUser = require('./deleteUser'); // 导入删除用户的中间件
-const config = require('./config.json')
+const config = require('./config')
 const secretKey = process.env.JWT_SECRET || config.JWT.secretKey
 if (!secretKey) {
     throw new Error('JWT_SECRET is required')
