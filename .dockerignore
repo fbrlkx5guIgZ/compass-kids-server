@@ -1,5 +1,12 @@
 **
 !package.json
 !package-lock.json
-!vapp/**
+!server.js
+!db.js
+!config.js
+!config.example.json
+!routes.json
+!deleteUser.js
+!utils.js
+!checkUser.js
 !ops/server-backup/Dockerfile
