@@ -33,3 +33,5 @@ The private COS off-host copy is currently deferred. A local replica improves av
 `ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The included systemd service/timer creates a new timestamped directory per run. It does not upload, prune or restore production; a future restic/COS layer should consume only verified snapshots.
 
 Each run writes a run-level manifest. Only a directory containing `complete.json` is eligible for later upload; interrupted or rejected runs either contain `failed.json` or lack both terminal markers. `status/latest.json` exposes the last result without including snapshot payload values.
+
+For an isolated file-level recovery, run `node ops/backup/restore.js --input <server-snapshot> --output <new-directory>`. The cross-project `restore-all.js` accepts only a completed run and restores all four payloads into a new directory. Neither command imports MySQL, installs environment files, changes platform settings or accepts a production target.
