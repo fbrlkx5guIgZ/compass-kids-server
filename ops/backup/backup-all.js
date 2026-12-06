@@ -24,7 +24,7 @@ const projects = [
 
 const privateArgs = {
   server: [['--env-file', process.env.COMPASS_KIDS_SERVER_ENV], ['--database-archive', process.env.COMPASS_KIDS_DATABASE_ARCHIVE]],
-  dashboard: [['--custom-dir', process.env.COMPASS_KIDS_DASHBOARD_CUSTOM], ['--env-file', process.env.COMPASS_KIDS_DASHBOARD_ENV]],
+  dashboard: [['--custom-dir', process.env.COMPASS_KIDS_DASHBOARD_CUSTOM], ['--env-file', process.env.COMPASS_KIDS_DASHBOARD_ENV], ['--config', process.env.COMPASS_KIDS_DASHBOARD_CONFIG]],
   worm: [['--config', process.env.COMPASS_KIDS_WORM_CONFIG], ['--run-records', process.env.COMPASS_KIDS_WORM_RUN_RECORDS]],
   miniprogram: [['--platform', process.env.COMPASS_KIDS_MINIPROGRAM_PLATFORM]]
 };

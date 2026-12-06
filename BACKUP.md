@@ -28,6 +28,8 @@ The COS integration is implemented but awaits private configuration and a real r
 
 ## Automation interface
 
+Legacy Dashboard deployments may keep their private settings in JSON rather than `.env`. Set `COMPASS_KIDS_DASHBOARD_CONFIG` in the private sources file to include that file through the Dashboard adapter; no credential values belong in the public template. Keep the filled `restic-password` file separate from `restic-password.example`, which remains an intentionally unusable public placeholder.
+
 `node ops/backup/export.js --output <new-directory>` creates a local snapshot. Optional `--env-file` and `--database-archive` inputs add private runtime state; the command never discovers secrets implicitly. `node ops/backup/verify.js --input <snapshot>` checks its manifest, sizes and SHA-256 values.
 
 `ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The local systemd service/timer creates a new timestamped directory per run. The separate `cos.js` and COS service add restic encryption, upload, repository checking and verified downloads; see `ops/backup/COS_SETUP.md`. Neither layer prunes history or restores production.
