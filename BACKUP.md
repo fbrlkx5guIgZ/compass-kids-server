@@ -31,3 +31,5 @@ The private COS off-host copy is currently deferred. A local replica improves av
 `node ops/backup/export.js --output <new-directory>` creates a local snapshot. Optional `--env-file` and `--database-archive` inputs add private runtime state; the command never discovers secrets implicitly. `node ops/backup/verify.js --input <snapshot>` checks its manifest, sizes and SHA-256 values.
 
 `ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The included systemd service/timer creates a new timestamped directory per run. It does not upload, prune or restore production; a future restic/COS layer should consume only verified snapshots.
+
+Each run writes a run-level manifest. Only a directory containing `complete.json` is eligible for later upload; interrupted or rejected runs either contain `failed.json` or lack both terminal markers. `status/latest.json` exposes the last result without including snapshot payload values.
