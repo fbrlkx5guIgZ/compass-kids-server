@@ -1,0 +1,17 @@
+[Unit]
+Description=Export, verify and encrypt Compass Kids backups to COS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=compass-kids-backup
+Group=compass-kids-backup
+EnvironmentFile=/etc/compass-kids-backup/sources.env
+EnvironmentFile=/etc/compass-kids-backup/storage.env
+UMask=0077
+StateDirectory=compass-kids-backup
+CacheDirectory=compass-kids-backup
+ExecStart=/usr/bin/node /opt/compass-kids/server/ops/backup/cos.js run --output /var/lib/compass-kids-backup/runs
+PrivateTmp=true
+NoNewPrivileges=true

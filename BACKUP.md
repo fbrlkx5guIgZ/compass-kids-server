@@ -24,13 +24,13 @@ The repository itself, dependency lockfile, systemd units, HAProxy configuration
 4. Start the server with restored configuration and verify `/healthz` and a rollback transaction.
 5. Record RPO, RTO, archive hash, restore date, and operator without recording secrets.
 
-The private COS off-host copy is currently deferred. A local replica improves availability but is not a substitute for an independent backup.
+The COS integration is implemented but awaits private configuration and a real remote restore drill. A local replica improves availability but is not a substitute for an independent backup. See `ops/backup/COS_SETUP.md` for templates and commands.
 
 ## Automation interface
 
 `node ops/backup/export.js --output <new-directory>` creates a local snapshot. Optional `--env-file` and `--database-archive` inputs add private runtime state; the command never discovers secrets implicitly. `node ops/backup/verify.js --input <snapshot>` checks its manifest, sizes and SHA-256 values.
 
-`ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The included systemd service/timer creates a new timestamped directory per run. It does not upload, prune or restore production; a future restic/COS layer should consume only verified snapshots.
+`ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The local systemd service/timer creates a new timestamped directory per run. The separate `cos.js` and COS service add restic encryption, upload, repository checking and verified downloads; see `ops/backup/COS_SETUP.md`. Neither layer prunes history or restores production.
 
 Each run writes a run-level manifest. Only a directory containing `complete.json` is eligible for later upload; interrupted or rejected runs either contain `failed.json` or lack both terminal markers. `status/latest.json` exposes the last result without including snapshot payload values.
 

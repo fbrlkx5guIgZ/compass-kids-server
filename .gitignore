@@ -9,4 +9,7 @@ keys/
 *.crt
 *.log
 coverage/
+ops/backup/storage.env
+ops/backup/sources.env
+ops/backup/restic-password
 
