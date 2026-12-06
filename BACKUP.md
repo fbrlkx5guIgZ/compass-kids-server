@@ -1,0 +1,27 @@
+# Backup and recovery
+
+## What must be backed up
+
+- MySQL business databases. The existing daily `mysqldump | zstd` timer remains the primary local backup.
+- Runtime environment files under `/etc/compass-kids/`. Back up field names and values in the password manager after every change; do not copy them into Git.
+- Nginx Proxy Manager runtime database/configuration and the active DNS/TLS account references.
+- A deployment record containing the Git commit, installed unit hashes, image digest, migration state, and rollback target.
+
+The repository itself, dependency lockfile, systemd units, HAProxy configuration, MySQL declarations, and example configuration are rebuilt from Git and do not require a second file copy.
+
+## Schedule
+
+- Database: daily, keeping the existing 14 local copies; preserve named pre-migration snapshots separately.
+- Runtime configuration: immediately after an approved change.
+- Proxy/runtime state: after proxy-host, certificate, or access-policy changes.
+- Deployment manifest: after every production deployment.
+
+## Required verification
+
+1. Run `zstd -t` on every new database archive.
+2. Regularly restore into an isolated MySQL instance.
+3. Compare schema and selected non-sensitive aggregate counts.
+4. Start the server with restored configuration and verify `/healthz` and a rollback transaction.
+5. Record RPO, RTO, archive hash, restore date, and operator without recording secrets.
+
+The private COS off-host copy is currently deferred. A local replica improves availability but is not a substitute for an independent backup.
