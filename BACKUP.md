@@ -25,3 +25,9 @@ The repository itself, dependency lockfile, systemd units, HAProxy configuration
 5. Record RPO, RTO, archive hash, restore date, and operator without recording secrets.
 
 The private COS off-host copy is currently deferred. A local replica improves availability but is not a substitute for an independent backup.
+
+## Automation interface
+
+`node ops/backup/export.js --output <new-directory>` creates a local snapshot. Optional `--env-file` and `--database-archive` inputs add private runtime state; the command never discovers secrets implicitly. `node ops/backup/verify.js --input <snapshot>` checks its manifest, sizes and SHA-256 values.
+
+`ops/backup/backup-all.js` coordinates the same interface across all four repositories. Its repository and private-input paths come from `ops/backup/backup.env.example`. The included systemd service/timer creates a new timestamped directory per run. It does not upload, prune or restore production; a future restic/COS layer should consume only verified snapshots.

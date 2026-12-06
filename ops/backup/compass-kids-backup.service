@@ -1,0 +1,12 @@
+[Unit]
+Description=Export and verify Compass Kids private state
+
+[Service]
+Type=oneshot
+User=compass-kids-backup
+Group=compass-kids-backup
+EnvironmentFile=/etc/compass-kids/backup.env
+UMask=0077
+ExecStart=/usr/bin/node /opt/compass-kids/server/ops/backup/backup-all.js --output /var/lib/compass-kids-backup/latest
+PrivateTmp=true
+NoNewPrivileges=true
