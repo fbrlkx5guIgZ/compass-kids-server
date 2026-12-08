@@ -1,0 +1,503 @@
+{
+  "schema_version": 2,
+  "record_family": "CK-HISTORY-20261208-01",
+  "revision": 2,
+  "project_id": "CK-SERVER",
+  "content_baseline": "e58caf920434ec4bda6e2ada5133aca183dca24a",
+  "completion": {
+    "functional_reconstruction": "complete-with-documented-exclusions",
+    "baseline_audit": "locally-verified",
+    "this_revision": "bidirectional-documentation",
+    "publication": "no-confirmed-receipt",
+    "physical_integrity": "not-proved-at-integration-time",
+    "real_restore": "not-certified"
+  },
+  "sources": [
+    {
+      "source_unit_id": "CK-SRC-001",
+      "source_label": "backup",
+      "handling": "backup/pages 的 41 个页面家族已用于小程序 2022 年功能历史；mysql-backup 是 Server 历史数据与结构证据，私有保留、不进入公开代码。源码提取和私有保留是不同处置，均属于已完成的来源整理。依据：小程序处置表的 backup/pages 项及既有来源审计。",
+      "git_version_at_later_capture": {
+        "head": null,
+        "ref_tips": [],
+        "status_entry_count": null,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "61e82ab380c0599c771cf1a321bb77cdfa3cd650ee3f81b50ca90fdd1f98b257",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 169,
+        "bytes": 86682984,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "private-structure-evidence-only",
+      "exact_history_matches": [],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-003",
+      "source_label": "children-edu-api",
+      "handling": "API/Server 与内部 dashboard 已按共仓目录分别整理到 Server、Dashboard；真实配置、用户数据和私人工作簿留在私有原件，适用代码与公开模板按审计进入成果。2026-12-08 只读核对 mini-program 当前为空目录，不含可提取项目文件；它不作为小程序成果贡献来源。旧索引中 CK-MINI 的关联已更正，不能把空目录视为新增项目或未完成的重建任务。",
+      "git_version_at_later_capture": {
+        "head": "158e729791a67500ba0248c156b61fbf29624030",
+        "ref_tips": [
+          "158e729791a67500ba0248c156b61fbf29624030"
+        ],
+        "status_entry_count": 2,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "d23093bc0ea3d0b52e974f6b88bf817578d88e9c5d622a078d01ade6cc1331b5",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 59,
+        "bytes": 140662,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [
+        {
+          "result_commit": "1cbd88e852198793207a211a18290ae6616d1125",
+          "source_commits": [
+            "bb043676637fd38d76e08cfb65d1d5f34fe5fee5"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        }
+      ],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-006",
+      "source_label": "compass-kids-server",
+      "handling": "server、worm 与内嵌 dashboard 的可识别功能历史已分别整理到 Server、Worm、Dashboard（面板来源依据 provenance/D-002.json 的 archive-server/dashboard）；根级材料按用途判断，不整仓归入任一子项目。旧配置、证书、数据及日志私有保留或按审计排除。物理目录捕获中有 9 个不可读项，目录指纹不证明这些文件可读取；这不改变已完成的功能历史覆盖结论，也不能用来宣布原件已完整备份。",
+      "git_version_at_later_capture": {
+        "head": "c9daec33c2c433a287e24ddc5662527f6925c7dd",
+        "ref_tips": [
+          "956a449de55063f9eaca29fffc805942b66794dd",
+          "c9daec33c2c433a287e24ddc5662527f6925c7dd"
+        ],
+        "status_entry_count": 7,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "a45df1c4962a22ef0d6f2ef95c17fc6dae0bee28300e357ba5c69da97643d4ea",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 6613,
+        "bytes": 72729078,
+        "unreadable_files": 9,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [
+        {
+          "result_commit": "5db6374bf90677ebef3431a6e815fa96627c9725",
+          "source_commits": [
+            "c9daec33c2c433a287e24ddc5662527f6925c7dd"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        }
+      ],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-009",
+      "source_label": "private-projects/children-edu-api",
+      "handling": "本私有 API 副本按用途完成整理：API/Server 主体归 Server；内部 dashboard 的管理脚本和模板归 Dashboard，见 source-mapping.csv 的 private-api/dashboard 项。真实配置和私人工作簿保留于原件，不公开。旁边同名 bundle 是本来源的原始历史封装，不是新的成果或完整工作树备份；其原始 HEAD 见 bundle 旁说明。",
+      "git_version_at_later_capture": {
+        "head": "158e729791a67500ba0248c156b61fbf29624030",
+        "ref_tips": [
+          "158e729791a67500ba0248c156b61fbf29624030"
+        ],
+        "status_entry_count": 1,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "6af73f178299c5da417f1bb4a49daaa0bd4de1591554640773aea19e357d0539",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 40,
+        "bytes": 147759,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [
+        {
+          "result_commit": "1cbd88e852198793207a211a18290ae6616d1125",
+          "source_commits": [
+            "bb043676637fd38d76e08cfb65d1d5f34fe5fee5"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        }
+      ],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    }
+  ],
+  "content_timeline": [
+    {
+      "ordinal": 1,
+      "commit": "b0f95a5e8aebabc967d37db666e7c8ae962e0ce1",
+      "subject": "feat(server): establish the initial learning API",
+      "source_evidence": "Functional-Group: SV-001\n\nSource-Commits: 2a513d840556\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 2,
+      "commit": "6a73e3ab7aa77062931059c62d25f09001e52641",
+      "subject": "feat(server): add book resources, reading, and collections",
+      "source_evidence": "Functional-Group: SV-002\n\nSource-Commits: 971a380fb4cf 5877ea4a2400 973cb53a23a6 df1d0f41aa9c 9872c3d4463a 020357a5d2e0 30d3145675bc 4927c760cf65 c6f09805ab84 3331f429e3a4\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 3,
+      "commit": "7963a4dc081472c3cb70628851f58ddff58d9431",
+      "subject": "feat(server): filter lesson and book responses",
+      "source_evidence": "Functional-Group: SV-003\n\nSource-Commits: f993c434e018 0884dee7c5ef aec0adfc8e12 da4e953d75fb 5a7e2ad4c9b2\n\nReconstruction-Kind: original-grouped\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 4,
+      "commit": "0de06f29114961e23e82101935477ae6b7e1d57e",
+      "subject": "feat(server): add HTTPS service support",
+      "source_evidence": "Functional-Group: SV-004\n\nSource-Commits: fb367d48cdab e29fd139a469 c0718abcf832\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 5,
+      "commit": "cc521d23b232ab902582593d5d7bda6b193e4552",
+      "subject": "feat(server): authenticate lesson requests with tokens",
+      "source_evidence": "Functional-Group: SV-005\n\nSource-Commits: 0627f12f9df7 d07a229f8999 d63f01b5b822 59c032d7a195 ef45c656aa91 29935e2ec985 362c71816ea0\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 6,
+      "commit": "40a3d0fdb86a781232d67a75676d980aa7b73131",
+      "subject": "feat(server): validate registration and return API status codes",
+      "source_evidence": "Functional-Group: SV-006\n\nSource-Commits: 149d5a0be201 7f149c182b3d 63ecffc53820 a9d6721cb073 da60ed218c4e 8a628d1eea26 d05b17905a2f f167bcb8b6d2 f9c3203a831b 95a407d91dea c65693cb9b3e 5f892d842ee6 408d1746bec8 614efef7317c\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 7,
+      "commit": "009bdb9a6c3f84d34a36422fb6515badb313d2cb",
+      "subject": "feat(server): add manual lesson rescheduling",
+      "source_evidence": "Functional-Group: SV-007\n\nSource-Commits: 24df33dcf039 3f687ab7df2f 8934676c894e e933d9274bb1 84c1cc090317 deb6e541faa9 c937a24a7df2 fbb3f9eb9160 c073edc0aac6 84e6e8019331\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 8,
+      "commit": "f17748d5ee976ef64b107006e2f4236bcc49f949",
+      "subject": "feat(server): complete login and token issuance",
+      "source_evidence": "Functional-Group: SV-008\n\nSource-Commits: 5bffa77ba264 8d9731634b3f a55a887ce2e0 976b83277377 0de457f48004 052555e14396 0ea015826122 50db0ed6a962\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 9,
+      "commit": "c3e331e0bcf6d853c55c5ed5fd6e5057b7141a4d",
+      "subject": "feat(server): add authenticated profile and password reset",
+      "source_evidence": "Functional-Group: SV-009\n\nSource-Commits: 0048f306507c d83ef68ede7b 04cb419d3b7c dba681130509 a10cdcb5b29a 0672559643d9\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 10,
+      "commit": "a269b3bd6cc5e3419b1217b8f0c926d365aa06b4",
+      "subject": "fix(server): stabilize token issuance and authentication",
+      "source_evidence": "Functional-Group: SV-010\n\nSource-Commits: 9489432797f8 1d028666cf0a 2ca176c563fc e3243d18025e f164435e17f4 3758db1e06ec 892695e00bc5 5c3b9e879e51\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 11,
+      "commit": "f30f3ac2bbc0aa00fc13c9a404078e76528e98d4",
+      "subject": "feat(server): personalize book and lesson responses",
+      "source_evidence": "Functional-Group: SV-011\n\nSource-Commits: 4b7ae05a0c45 7d2f161c2d2d 7c235b075205 d5931144be0c f4da2a3d5803 a1ad0707219a 01f93cf5aace 10042446d591 c5f4d33de91f cc31b942ef93 f3edbb1f4861 a3ca11a989f3\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 12,
+      "commit": "9536008823ffda57bc28e8aed329a730d453a145",
+      "subject": "feat(server): return lessons for the authenticated student",
+      "source_evidence": "Functional-Group: SV-012\n\nSource-Commits: 77f27d29a0fa 87861d8fb324 7ab1d2d1cd21\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 13,
+      "commit": "5890ecdf6e6a17d9dc608bcf172690d990c7f202",
+      "subject": "feat(server): persist prereview progress and lock state",
+      "source_evidence": "Functional-Group: SV-013\n\nSource-Commits: 03b242668ac6 f527a9cd0064 06eca2839237 1a1f7b22095d 2e77cbfe2a99 c66074975ded 828d2a9c40a4 4edfe5fe1ccb e340d1599e3b 3113f9a439a0 302540256980 d3907403e222 66976c9075cd\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 14,
+      "commit": "2fc271d877174e864deafa8f407edf96304283ea",
+      "subject": "feat(server): synchronize prereview locks and lesson completion",
+      "source_evidence": "Functional-Group: SV-014\n\nSource-Commits: d7bec10e4f93 0aa25e21947e 47a8816aaeb7 38717556e745 944d3112e38b 474378d4d1ff fb9d299a99ea 5a0459de78e1 e52534383893 77a63200436c 6b7d9594b7ba 9bed9c3915a2 70a6f4450d00 bb06b094bd81\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 15,
+      "commit": "6cc82b55a00bfae135ec71ab316b049d889c5855",
+      "subject": "feat(server): return prereview video resources",
+      "source_evidence": "Functional-Group: SV-015\n\nSource-Commits: d0ee7c441ad1 f33eabbadb8f\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 16,
+      "commit": "64717727f9fb4481bd4f1714904153b9292a572c",
+      "subject": "fix(server): reset student lesson state",
+      "source_evidence": "Functional-Group: SV-016\n\nSource-Commits: cc25c0269128\n\nReconstruction-Kind: original-preserved\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 17,
+      "commit": "77981dba304ebedfeb15133652f7310a37f478a7",
+      "subject": "fix(server): normalize student names",
+      "source_evidence": "Functional-Group: SV-017\n\nSource-Commits: 78393c802902 27731cc2375c\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 18,
+      "commit": "7312b95d9b3e4024b05f3c1841dc536c1241ac88",
+      "subject": "fix(server): correct student search",
+      "source_evidence": "Functional-Group: SV-018\n\nSource-Commits: 567477b0465e\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 19,
+      "commit": "d01f19509f794de450562b6b40f36574f39e6029",
+      "subject": "fix(server): correct checkpoint attempt counts",
+      "source_evidence": "Functional-Group: SV-019\n\nSource-Commits: 604132d1c303 71b0b356549e 33a4b39bb01a d42eec2c4a7e 27bc07541477\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 20,
+      "commit": "6684d93c8649f35afdc5136535a96a6e8cc0898f",
+      "subject": "fix(server): hide unfinished preview content",
+      "source_evidence": "Functional-Group: SV-020\n\nSource-Commits: 92a01868d5da\n\nReconstruction-Kind: original-preserved\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 21,
+      "commit": "6f0a9cffb0aecb93fbd963cf755626f9d7e68c54",
+      "subject": "fix(server): improve upcoming lesson ordering",
+      "source_evidence": "Functional-Group: SV-021\n\nSource-Commits: 629135d321ab 0d98a81d4964 a670f0b74ab2 7564d1a6662b ffaa4fcad24c\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 22,
+      "commit": "a87e193ccd977e82a76001a899fbb7bc617bab4f",
+      "subject": "fix(server): handle lessons without prereview content",
+      "source_evidence": "Functional-Group: SV-022\n\nSource-Commits: fcf0c1a5583f b9600e9cd411\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 23,
+      "commit": "f4632b3a77da27eae68dec83ed50420e9678fb5c",
+      "subject": "refactor(server): remove redundant response handling",
+      "source_evidence": "Functional-Group: SV-023\n\nSource-Commits: 9ad72e44b360\n\nReconstruction-Kind: original-preserved\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 24,
+      "commit": "d4e56faac56c708dacaa890af8e926085355faf2",
+      "subject": "feat(server): add the service homepage",
+      "source_evidence": "Functional-Group: SV-024\n\nSource-Commits: 77f360b963e2 aa1406ad6a01\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 25,
+      "commit": "1abd71505d2f98de89cf5c8a8f55cc6d007de3ea",
+      "subject": "fix(server): support the updated client request format",
+      "source_evidence": "Functional-Group: SV-025\n\nSource-Commits: e2f985203831\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 26,
+      "commit": "266825292e6cf7b73055b0f09a069e03e5065466",
+      "subject": "feat(server): query academy lesson schedules",
+      "source_evidence": "Functional-Group: SV-026\n\nSource-Commits: adfec09d9cfc\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 27,
+      "commit": "d52acf5abb16707a52b205e6b603e07402cd2fcd",
+      "subject": "feat(server): query student lesson schedules",
+      "source_evidence": "Functional-Group: SV-027\n\nSource-Commits: 5300e1e3d9d4 dc912302cc82\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 28,
+      "commit": "b6e2a9fc857e34fff4144771a685f84534bc086b",
+      "subject": "feat(server): expose next-week student lessons",
+      "source_evidence": "Functional-Group: SV-028\n\nSource-Commits: f7521eee1c80\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 29,
+      "commit": "5311df40557a0dacd74adcba8798cb7d3a773377",
+      "subject": "feat(server): complete authenticated lesson rescheduling",
+      "source_evidence": "Functional-Group: SV-029\n\nSource-Commits: 2ce7ec55eeea 5732162a2031 572bd0cd1be8 5afdbe21002e 9ff78c5b4efd 209f6eeb287b fc3629fd0b69 7656fd9a1078 cdd2426a8689 c2de1aaba493 5f8c23149913 6d7ff48ec741 1dfd5400d96d b1a61266cf8d\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 30,
+      "commit": "2fba7a4db3fe3c21e194fc09b2f7430dab987abb",
+      "subject": "fix(server): enforce rescheduling permissions",
+      "source_evidence": "Functional-Group: SV-030\n\nSource-Commits: 4a117c627717 08f445368790 815baf62550a\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 31,
+      "commit": "663566922927e84838a906604b8c064723bea852",
+      "subject": "refactor(server): prepare the API for service migration",
+      "source_evidence": "Functional-Group: SV-031\n\nSource-Commits: c92fb2e7efcc\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 32,
+      "commit": "901256887bd31ccfb3d69785479b28d1a64742e4",
+      "subject": "refactor(server): reorganize service structure and documentation",
+      "source_evidence": "Functional-Group: SV-032\n\nSource-Commits: b98ca24b4934\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 33,
+      "commit": "78e08f21c798eca4ca7f10b838303274a605fe0d",
+      "subject": "chore(server): make the database port configurable",
+      "source_evidence": "Functional-Group: SV-033\n\nSource-Commits: e2e9a51a1ee2\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 34,
+      "commit": "b169107619a1f91fe24d762ed5ad79fd77707c11",
+      "subject": "fix(server): reuse the connection pool for schedule updates",
+      "source_evidence": "Functional-Group: SV-034\n\nSource-Commits: 60ac7071984a\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 35,
+      "commit": "069a00804332320c74d838d2e75dfbc8c13f857f",
+      "subject": "fix(server): correct the registered user id lookup",
+      "source_evidence": "Functional-Group: SV-035\n\nSource-Commits: 2961e94c2621 4939d678835b\n\nReconstruction-Kind: original-grouped\n\nConfidence: high"
+    },
+    {
+      "ordinal": 36,
+      "commit": "d170c80954a97d59f70f812fec65a99e8566e5fa",
+      "subject": "refactor(server): consolidate the legacy API implementation",
+      "source_evidence": "Functional-Group: SV-036\n\nSource-Commits: 1d0b72159112\n\nReconstruction-Kind: original-preserved\n\nConfidence: high"
+    },
+    {
+      "ordinal": 37,
+      "commit": "674fe12c1faa737397716bb74f25418c1a0b912e",
+      "subject": "refactor(server): serve HTTP behind the reverse proxy",
+      "source_evidence": "Reconstructed-From: 27b0a5433ceae68aa6c3e48ff9868e6282370e38\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 38,
+      "commit": "1cbd88e852198793207a211a18290ae6616d1125",
+      "subject": "build(server): add package metadata and public configuration examples",
+      "source_evidence": "Reconstructed-From: bb043676637fd38d76e08cfb65d1d5f34fe5fee5; archive snapshots\n\nReconstruction-Kind: inferred-functional"
+    },
+    {
+      "ordinal": 39,
+      "commit": "5db6374bf90677ebef3431a6e815fa96627c9725",
+      "subject": "refactor(server): split database, routes, and user deletion modules",
+      "source_evidence": "Reconstructed-From: c9daec33c2c433a287e24ddc5662527f6925c7dd\n\nReconstruction-Kind: original-grouped"
+    },
+    {
+      "ordinal": 40,
+      "commit": "824897531b63a04e5f87f6d4ec74d3415b66e6fa",
+      "subject": "chore(server): restore sanitized configuration and shared utilities",
+      "source_evidence": "Reconstructed-From: local working tree snapshot\n\nReconstruction-Kind: inferred-functional"
+    },
+    {
+      "ordinal": 41,
+      "commit": "f35f4d33f459c78433c2cef94c42384b7e050baa",
+      "subject": "chore(server): prepare the public runtime configuration",
+      "source_evidence": "Reconstructed-From: sanitized reconstruction workspace\n\nReconstruction-Kind: public-sanitization"
+    },
+    {
+      "ordinal": 42,
+      "commit": "f47afeb9f61cdf0bc4b81214a9d8162a2ee1ddea",
+      "subject": "feat(server): port host deployment and mobile client support",
+      "source_evidence": "Reconstructed-From: e919a346bdf5783da6214eb40ce1fa6bb024f214;3f3e07ffba220588f47033eb8bec351b1a416a7a\n\nReconstruction-Kind: functional-port"
+    },
+    {
+      "ordinal": 43,
+      "commit": "843084ef73b97539e429141e7d280d3d1485b09e",
+      "subject": "ops(server): add host service and automatic failover",
+      "source_evidence": "Reconstructed-From: 70276219ef638760722730d931effd1bd71a3c6c\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 44,
+      "commit": "dcf1e41f46b2d0ffab2fee43d6f81f3cc68e9d6d",
+      "subject": "ops(server): add MySQL replication and guarded failover",
+      "source_evidence": "Reconstructed-From: c9f208201a67f3014aac89423a8141b0144a9c95\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 45,
+      "commit": "73314cb219f01ea1914a2f57a094473e4faa605b",
+      "subject": "security(server): move operational credentials to environment examples",
+      "source_evidence": "Reconstructed-From: 3f3e07ffba220588f47033eb8bec351b1a416a7a\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 46,
+      "commit": "e3136b9cac5cb39735fc7e7eb021a74f53e2faa5",
+      "subject": "security(server): document private key history purge",
+      "source_evidence": "Reconstructed-From: f640b81212d0e044d7d7724130d9cf94e57d8cb7\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 47,
+      "commit": "0fbe781ea322acffdab574f71ae6c41e80d28787",
+      "subject": "docs(server): clarify server repository scope",
+      "source_evidence": "Reconstructed-From: 142c5944f725c77ea67eae9eac4bc935d5382fe7\n\nReconstruction-Kind: path-filtered-original"
+    },
+    {
+      "ordinal": 48,
+      "commit": "67334854ec64abc33c9803d89bc1274d39d2542b",
+      "subject": "docs(server): document the reconstructed public history",
+      "source_evidence": "Reconstruction-Kind: provenance-documentation"
+    },
+    {
+      "ordinal": 49,
+      "commit": "ec2957ae8383d951702835e7398b7586fb694d7f",
+      "subject": "build(server): make clean checkouts independently runnable",
+      "source_evidence": "Reconstructed-From: self-containment audit of compass-kids-server-functional-v5-final\n\nReconstruction-Kind: inferred-functional-engineering-fix\n\nConfidence: high"
+    },
+    {
+      "ordinal": 50,
+      "commit": "bbf4b640d9d43e1181b8f6d14abee5c1933c00b2",
+      "subject": "fix(ops): deploy reconstructed root server entrypoint",
+      "source_evidence": "Reconstruction-Type: inferred-functional\nSource: ops deployment files and reconstructed root layout\nConfidence: high"
+    },
+    {
+      "ordinal": 51,
+      "commit": "1c0e0b80a1994f58ce6d45c8ec45ce06e2805e46",
+      "subject": "docs(ops): define backup and recovery procedure",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 52,
+      "commit": "7a7cf0561d550b467625392f407767a93b14fb9b",
+      "subject": "feat(ops): coordinate verified project snapshots",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 53,
+      "commit": "f8e1316d3d952e479f3075c6b935117ceb1f520b",
+      "subject": "fix(ops): mark complete and failed backup runs",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 54,
+      "commit": "b04d1dbf6165cc9dd8af1cb5fe23bade896dc467",
+      "subject": "feat(ops): restore verified snapshots in isolation",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 55,
+      "commit": "7c88b93805797b2d63214b20edb9f650e4c0eb71",
+      "subject": "feat(ops): encrypt backups to COS and verify remote recovery",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 56,
+      "commit": "e58caf920434ec4bda6e2ada5133aca183dca24a",
+      "subject": "feat(backup): include legacy dashboard settings in coordinated snapshots",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    }
+  ],
+  "revision_rule": "This revision is one semantic documentation commit directly after content_baseline. The listed interim documentation objects were superseded during consolidation and are not ancestors of the current result. Later descendants may include fixes; history rewrites need an explicit old-to-new map.",
+  "superseded_interim_documentation_commits": [
+    "0a8a974806c7586c0af28e0e124c13ddc9a2f9ff",
+    "07206daae726b31147be9ba5ac2b0995a4980969",
+    "62645335ebba1c038d6c8d06eab02ee0dc65382a"
+  ]
+}
